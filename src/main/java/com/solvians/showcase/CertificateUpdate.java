@@ -4,6 +4,10 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Locale;
 
+/**
+ * Represents a single financial certificate update containing
+ * timestamp, ISIN, bid/ask prices and sizes.
+ */
 public class CertificateUpdate {
 
     private long timestamp;
@@ -13,11 +17,24 @@ public class CertificateUpdate {
     private BigDecimal askPrice;
     private int askSize;
 
-    // no args constructow where the tests work on
+    /**
+     * No-args constructor (kept for tests and stream generation).
+     * Fields will be populated by the generator.
+     */
     public CertificateUpdate() {
-        //Generator will fill up
+        // Intentionally left blank
     }
 
+    /**
+     * Creates a fully populated certificate update.
+     *
+     * @param timestamp update timestamp in milliseconds
+     * @param isin ISIN code
+     * @param bidPrice bid price (2 decimal places)
+     * @param bidSize bid size
+     * @param askPrice ask price (2 decimal places)
+     * @param askSize ask size
+     */
     public CertificateUpdate(long timestamp,
                              String isin,
                              BigDecimal bidPrice, int bidSize,
@@ -30,11 +47,17 @@ public class CertificateUpdate {
         this.askSize = askSize;
     }
 
+    /**
+     * Ensures the given BigDecimal is scaled to 2 decimal places (HALF_UP).
+     */
     private static BigDecimal scale2(BigDecimal v) {
         return (v == null) ? null : v.setScale(2, RoundingMode.HALF_UP);
     }
 
-    // CSV : timestamp,ISIN,bid,bidSize,ask,askSize
+    /**
+     * Returns a CSV representation of this update:
+     * timestamp,ISIN,bid,bidSize,ask,askSize
+     */
     public String toCsv() {
         return String.format(Locale.ROOT, "%d,%s,%.2f,%d,%.2f,%d",
                 timestamp,
@@ -50,6 +73,8 @@ public class CertificateUpdate {
     public String toString() {
         return toCsv();
     }
+
+    // --- Getters and setters ---
 
     public long getTimestamp() { return timestamp; }
     public void setTimestamp(long timestamp) { this.timestamp = timestamp; }

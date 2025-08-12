@@ -1,5 +1,16 @@
 # Solvians Java Case Study
 
+## Implementation Overview
+
+This solution fulfills the assignment requirements by implementing:
+
+- **ISIN Generator** (`IsinGenerator`) with check digit calculation based on ISO 6166 rules.
+- **Certificate Update model** (`CertificateUpdate`) representing one data feed update, with CSV export capability.
+- **Certificate Update Generator** (`CertificateUpdateGenerator`) producing randomized updates using multiple threads and parallel streams.
+- **Main Application** (`App`) that accepts parameters for number of threads and updates per thread, and prints results in CSV format.
+- **Comprehensive Unit & Integration Tests** verifying ISIN validity, CSV structure, value ranges, and end-to-end flow.
+
+
 ## Introduction – Feed Generator
 
 Our core business is to create financial websites for some of the top-tier financial institutions in the world. Those pages display information about financial products or so-called “certificates”, sourcing from numerous data feeds in our back-end system.

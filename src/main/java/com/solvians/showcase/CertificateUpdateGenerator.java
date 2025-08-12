@@ -7,15 +7,28 @@ import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 import java.util.stream.Stream;
 
+/**
+ * Generates simulated certificate updates containing timestamp, ISIN,
+ * bid/ask prices and sizes. Supports multi-thread style data production
+ * by returning results as a parallel stream.
+ */
 public class CertificateUpdateGenerator {
     private final int threads;
     private final int quotes;
 
+    /**
+     * @param threads number of simulated threads
+     * @param quotes  number of certificate updates per thread
+     */
     public CertificateUpdateGenerator(int threads, int quotes) {
         this.threads = threads;
         this.quotes = quotes;
     }
 
+    /**
+     * Generates (threads * quotes) certificate updates and returns them
+     * as a parallel stream for efficient processing.
+     */
     public Stream<CertificateUpdate> generateQuotes() {
         final int total = threads * quotes;
         final List<CertificateUpdate> updates = new ArrayList<>(total);
@@ -29,18 +42,22 @@ public class CertificateUpdateGenerator {
             BigDecimal bid = price(rnd);
             BigDecimal ask = price(rnd);
 
-            int bidSize = rnd.nextInt(1000, 5000 + 1);   // inclusive [1000, 5000]
-            int askSize = rnd.nextInt(1000, 10000 + 1);  // inclusive [1000, 10000]
+            // Sizes within specified inclusive ranges
+            int bidSize = rnd.nextInt(1000, 5000 + 1);
+            int askSize = rnd.nextInt(1000, 10000 + 1);
 
             updates.add(new CertificateUpdate(ts, isin, bid, bidSize, ask, askSize));
         }
 
-        // Keep both: we used a list, and we expose it as a parallel stream
+        // Return as parallel stream to simulate concurrent processing
         return updates.parallelStream();
     }
 
+    /**
+     * Generates a random price between 100.00 and 200.00 (inclusive after scaling).
+     */
     private static BigDecimal price(ThreadLocalRandom rnd) {
-        double v = 100.00 + rnd.nextDouble(0.0, 100.0); // 100.00–200.00 (200.00 is possible after scaling)
+        double v = 100.00 + rnd.nextDouble(0.0, 100.0);
         return BigDecimal.valueOf(v).setScale(2, RoundingMode.HALF_UP);
     }
 }

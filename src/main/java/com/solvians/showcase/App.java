@@ -2,25 +2,42 @@ package com.solvians.showcase;
 
 import java.util.Arrays;
 
+/**
+ * Entry point of the certificate feed generator application.
+ *
+ * Expected arguments:
+ * - Number of threads (int)
+ * - Number of certificate updates per thread (int)
+ *
+ * The program generates and prints certificate updates in CSV format.
+ */
 public class App {
-    // Currently unused, kept here for potential future use or compatibility
-    public App(String threads, String quotes) { }
+
+    private final int threads;
+    private final int quotes;
+
+    /**
+     * Parse and store arguments for later execution.
+     * NumberFormatException will be thrown here if inputs are not valid integers.
+     */
+    public App(String threads, String quotes) {
+        this.threads = Integer.parseInt(threads);
+        this.quotes  = Integer.parseInt(quotes);
+    }
+
+    /** Triggers generation and prints CSV lines to stdout. */
+    public void run() {
+        CertificateUpdateGenerator generator = new CertificateUpdateGenerator(threads, quotes);
+        generator.generateQuotes().forEach(u -> System.out.println(u.toCsv()));
+    }
 
     public static void main(String[] args) {
-        // Check that at least two arguments are provided
+        // Ensure we have the required arguments
         if (args.length < 2) {
             throw new RuntimeException(
                     "Expect at least number of threads and number of quotes. But got: " + Arrays.toString(args)
             );
         }
-
-        // Parsing arguments, will throw NumberFormatException if invalid
-        int threads = Integer.parseInt(args[0]);
-        int quotes  = Integer.parseInt(args[1]);
-
-        // Generate updates and print them in CSV format
-        CertificateUpdateGenerator generator = new CertificateUpdateGenerator(threads, quotes);
-        generator.generateQuotes()
-                .forEach(update -> System.out.println(update.toCsv()));
+        new App(args[0], args[1]).run();
     }
 }

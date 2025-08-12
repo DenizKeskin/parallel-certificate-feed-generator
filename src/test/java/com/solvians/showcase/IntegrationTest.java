@@ -4,11 +4,15 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+/**
+ * Integration test to verify the end-to-end flow of certificate generation.
+ * Ensures generated CSV rows have the correct structure, formats, and value ranges.
+ */
 class IntegrationTest {
 
     @Test
     void fullFlow_produces_expected_number_of_valid_csv_rows() {
-        // not fancy: just make sure end-to-end works
+        // Basic end-to-end check with fixed thread/quote counts
         int threads = 3;
         int quotes = 5;
 
@@ -18,20 +22,21 @@ class IntegrationTest {
                 .peek(u -> {
                     String csv = u.toCsv();
                     String[] parts = csv.split(",");
-                    // basic shape: timestamp, isin, bid, bidSize, ask, askSize
+
+                    // Should have: timestamp, ISIN, bid, bidSize, ask, askSize
                     assertEquals(6, parts.length, "CSV should have 6 fields");
 
-                    // ISIN format (2 letters + 9 alnum + 1 check digit)
+                    // ISIN format: 2 letters + 9 alphanumeric + 1 check digit
                     assertTrue(parts[1].matches("[A-Z]{2}[A-Z0-9]{9}\\d"),
-                            "Bad ISIN: " + parts[1]);
+                            "Invalid ISIN: " + parts[1]);
 
-                    // prices: 2 decimals in [100.00, 200.00]
+                    // Prices: 2 decimals, between 100.00 and 200.00 inclusive
                     double bid = parseDouble(parts[2]);
                     double ask = parseDouble(parts[4]);
                     assertTrue(bid >= 100.00 && bid <= 200.00, "Bid out of range: " + bid);
                     assertTrue(ask >= 100.00 && ask <= 200.00, "Ask out of range: " + ask);
 
-                    // sizes: integers in expected ranges
+                    // Sizes: integers within specified ranges
                     int bidSize = parseInt(parts[3]);
                     int askSize = parseInt(parts[5]);
                     assertTrue(bidSize >= 1000 && bidSize <= 5000, "BidSize out of range: " + bidSize);
@@ -39,11 +44,10 @@ class IntegrationTest {
                 })
                 .count();
 
-        // total = threads * quotes
+        // Verify total number of rows generated
         assertEquals(threads * quotes, produced, "Unexpected number of rows");
     }
 
-    // tiny helpers to keep the test readable
     private static double parseDouble(String s) {
         return Double.parseDouble(s.trim());
     }

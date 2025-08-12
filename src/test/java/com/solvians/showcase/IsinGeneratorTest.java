@@ -8,21 +8,20 @@ class IsinGeneratorTest {
 
     @Test
     void checkDigit_knownExample() {
+        // From the problem statement: DE123456789 -> 6
         assertEquals(6, IsinGenerator.computeCheckDigit("DE123456789"));
     }
 
     @Test
-    void checkDigit_rejectsWrongLength() {
-        assertThrows(IllegalArgumentException.class,
-                () -> IsinGenerator.computeCheckDigit("DE123")); // short
-        assertThrows(IllegalArgumentException.class,
-                () -> IsinGenerator.computeCheckDigit("DE1234567890")); // long
-        assertThrows(IllegalArgumentException.class,
-                () -> IsinGenerator.computeCheckDigit(null));
+    void rejectsInvalidInput() {
+        assertThrows(IllegalArgumentException.class, () -> IsinGenerator.computeCheckDigit("DE123"));          // too short
+        assertThrows(IllegalArgumentException.class, () -> IsinGenerator.computeCheckDigit("DE1234567890"));   // too long
+        assertThrows(IllegalArgumentException.class, () -> IsinGenerator.computeCheckDigit("DE12345#789"));    // illegal char
+        assertThrows(IllegalArgumentException.class, () -> IsinGenerator.computeCheckDigit(null));             // null
     }
 
     @Test
-    void generate_formatAndCheckDigitMatch() {
+    void generate_producesValidIsin() {
         IsinGenerator gen = new IsinGenerator();
         String isin = gen.generate();
 
@@ -34,11 +33,5 @@ class IsinGeneratorTest {
         int expected = IsinGenerator.computeCheckDigit(core);
         int actual = isin.charAt(11) - '0';
         assertEquals(expected, actual);
-    }
-    @Test
-    void rejectsIllegalCharInCore() {
-        // if the 11-char core contains anything other than letters or digits, we expect an error
-        assertThrows(IllegalArgumentException.class,
-                () -> IsinGenerator.computeCheckDigit("DE12345#789"));
     }
 }
